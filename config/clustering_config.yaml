@@ -1,0 +1,70 @@
+project:
+  name: "practicum_client_clustering_v1"
+
+data:
+  input_path: "data/synthetic_clients.csv"
+  file_type: "csv"
+  id_col: "ClientID"
+  read_csv:
+    encoding: "utf-8"
+    low_memory: false
+  # optional: keep IDs as strings (prevents Excel weirdness & preserves leading zeros)
+  id_as_string: true
+
+features:
+  # put your final engineered features here
+  
+  columns:
+    - "LogAverageBalance"
+  exclude_columns: []
+
+preprocess:
+  impute:
+    # use median for numeric; for truly “no activity” metrics you can pre-fill with 0 upstream
+    strategy: "median"   # median|mean|most_frequent|constant
+    constant_value: 0
+  scale:
+    method: "standard"   # standard|robust|minmax|none
+  winsorize:
+    enabled: false
+    lower_q: 0.01
+    upper_q: 0.99
+
+algorithms:
+  kmeans:
+    enabled: true
+    k_values: [3,4,5,6,7,8]
+    n_init: 20
+    max_iter: 300
+    random_state: 42
+
+  dbscan:
+    enabled: true
+    eps_values: [0.4, 0.6, 0.8, 1.0]
+    min_samples_values: [5, 10, 20]
+    metric: "euclidean"
+
+output:
+  base_dir: "clustering/outputs"
+  save_labeled_data: true
+  save_profiles: true
+  save_models: true
+  save_metrics: true
+  top_n_profile_features: 20
+
+transforms:
+  # Create new transformed columns and use them for clustering in place of raw columns
+  replace_raw_with_transformed: true
+
+  rules:
+    - name: 
+      type: "log1p"
+      source: 
+
+    - name: 
+      type: "log1p"
+      source: 
+
+    - name: 
+      type: "signed_log1p"
+      source: 
